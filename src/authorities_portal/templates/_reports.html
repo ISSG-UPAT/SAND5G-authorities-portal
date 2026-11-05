@@ -1,0 +1,23 @@
+{% if not configured %}
+<div class="card"><div class="no-rows">TheHive is not configured yet.</div></div>
+{% elif error %}
+<div class="card"><div class="no-rows">Could not load reports from TheHive: {{ error }}</div></div>
+{% else %}
+<div class="card card-pad-sm">
+  <table class="reports-table">
+    <thead><tr><th>Type</th><th>Operator</th><th>Artifact / label</th><th>Case</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.data_type }}</td>
+        <td>{{ r.operator }}</td>
+        <td>{{ r.label }}</td>
+        <td><a href="#cases" data-open-case="{{ r.case_id }}" class="num">{{ r.case_number or r.case_id[:10] }}</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="no-rows">No reports for the selected operator.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}

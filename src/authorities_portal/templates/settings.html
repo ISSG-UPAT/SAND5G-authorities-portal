@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Settings — SAND5G Authority View{% endblock %}
+{% block body %}
+<div class="app">
+  <header class="brand-header">
+    <div class="brand-mark">S5G</div>
+    <div class="brand-title-block"><h1>Authority View &middot; Settings</h1></div>
+    <div class="header-actions"><a href="/">&larr; Back to dashboard</a></div>
+  </header>
+
+  <nav class="page-nav">
+    <a href="/">Cases</a>
+    <a href="/settings-page">Settings</a>
+  </nav>
+
+  <div class="page-heading"><div><span class="section-kicker">Configuration</span><h2>Point this tool at TheHive</h2></div></div>
+  <p class="section-intro">Values are write-only and sensitive fields are encrypted at rest — leave a field blank to keep its current value.</p>
+
+  {% if saved %}
+  <div class="alert-ok">Settings saved.</div>
+  {% endif %}
+
+  <div class="card" style="padding:14px 16px;margin-bottom:16px">
+    <button type="button" class="btn-refresh" hx-post="/settings/test-connection" hx-target="#test-result" hx-swap="innerHTML">Test connection</button>
+    <div id="test-result" style="margin-top:10px"></div>
+  </div>
+
+  <form method="post" action="/settings/update" autocomplete="off">
+    {% set ns = namespace(current_group=None) %}
+    {% for item in settings_status %}
+      {% if item.group != ns.current_group %}
+        {% if ns.current_group is not none %}</div>{% endif %}
+        {% set ns.current_group = item.group %}
+        <h3 class="settings-group">{{ item.group }}</h3>
+        <div class="card settings-card">
+      {% endif %}
+      <div class="settings-row">
+        <div>
+          <label>{{ item.label }}</label>
+          {% if item.sensitive %}<span class="badge" style="margin-left:.35rem">write-only</span>{% endif %}
+          <p class="desc">{{ item.description }}</p>
+          <p class="desc">env: <code>{{ item.env_alias }}</code></p>
+          <div style="margin-top:.3rem">
+            {% if item.is_set %}<span class="badge st-resolved">set ({{ item.source }})</span>
+            {% else %}<span class="badge st-other">not set</span>{% endif %}
+          </div>
+        </div>
+        <div>
+          <input type="{% if item.sensitive %}password{% else %}text{% endif %}"
+                 name="{{ item.key }}" placeholder="{{ item.placeholder or 'leave blank to keep current' }}"
+                 autocomplete="new-password">
+          {% if item.is_set %}
+          <label style="font-size:.8rem;display:flex;align-items:center;gap:.3rem;margin-top:.3rem;cursor:pointer">
+            <input type="checkbox" name="_clear_{{ item.key }}" value="1"> Clear this value
+          </label>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+    {% if ns.current_group is not none %}</div>{% endif %}
+    <button type="submit" class="btn-primary" style="max-width:220px;margin-top:16px">Save settings</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+<div class="case-card{{ ' is-priority' if c.is_priority else '' }}">
+  {% if c.is_priority %}<div class="open-finding-banner">&#9888; OPEN FINDING &middot; CVE IDENTIFIED</div>{% endif %}
+  <div class="case-card-head">
+    <div>
+      <div class="case-id">CASE {{ c.number or '—' }}</div>
+      <h3>{{ c.title }}</h3>
+    </div>
+    <div class="case-card-badges">
+      <span class="badge sev-{{ c.severity }}">{{ c.severity | sev_label }}</span>
+      <span class="badge {{ c.status | status_class }}">{{ c.status }}</span>
+    </div>
+  </div>
+  <div class="case-meta-grid">
+    <div><span class="k">TLP</span><span class="v tlp tlp-{{ c.tlp }}">{{ c.tlp | tlp_label }}</span></div>
+    <div><span class="k">PAP</span><span class="v tlp tlp-{{ c.pap }}">{{ c.pap | tlp_label | replace('TLP', 'PAP') }}</span></div>
+    <div><span class="k">Owner</span><span class="v">{{ c.owner }}</span></div>
+    <div><span class="k">Opened</span><span class="v num">{{ c.created_at | fmt_date }}</span></div>
+  </div>
+  <div style="margin-top:10px;font-size:12.5px;color:var(--muted)">Operator: <b style="color:var(--text)">{{ c.operator }}</b></div>
+  {% if c.tags %}
+  <div class="case-tags-row">{% for t in c.tags %}<span class="tag-pill">{{ t }}</span>{% endfor %}</div>
+  {% endif %}
+  {% if c.description %}
+  <div class="case-description">{{ c.description }}</div>
+  {% endif %}
+  <div class="comments" id="comments-{{ c.id | dom_id }}"
+       hx-get="/cases/{{ c.id }}/comments"
+       hx-trigger="{{ 'toggle once from:closest details' if lazy else 'load' }}"
+       hx-swap="innerHTML">
+    <span class="comments-empty">Loading comments&hellip;</span>
+  </div>
+</div>

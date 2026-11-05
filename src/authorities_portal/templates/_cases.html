@@ -1,0 +1,32 @@
+{% if not configured %}
+<div class="no-rows">TheHive is not configured yet — see <a href="/settings-page">Settings</a>.</div>
+{% elif error %}
+<span id="match-count" hx-swap-oob="true" class="match-badge">ERROR</span>
+<div class="case-list-pad"><div class="alert-bad">Could not load cases from TheHive: {{ error }}</div></div>
+{% else %}
+<span id="match-count" hx-swap-oob="true" class="match-badge">{{ match_count }} MATCHING</span>
+<div class="case-list-pad">
+  {% if not featured and not compact %}
+  <div class="no-rows">No cases match the selected filter.</div>
+  {% endif %}
+
+  {% for c in featured %}
+    {% with lazy = False %}{% include "_case_card.html" %}{% endwith %}
+  {% endfor %}
+
+  {% for c in compact %}
+  <details class="case-compact" data-case="{{ c.id }}">
+    <summary>
+      <span class="num" style="color:var(--muted)">CASE {{ c.number or '—' }}</span>
+      <span class="op-name"><span class="op-dot"></span>{{ c.operator }}</span>
+      <span class="c-title">{{ c.title }}</span>
+      <span class="badge sev-{{ c.severity }}">{{ c.severity | sev_label }}</span>
+      <span class="badge {{ c.status | status_class }}">{{ c.status }}</span>
+      <span class="num" style="color:var(--muted)">{{ c.created_at | fmt_date }}</span>
+      <span class="c-chevron">&rsaquo;</span>
+    </summary>
+    {% with lazy = True %}{% include "_case_card.html" %}{% endwith %}
+  </details>
+  {% endfor %}
+</div>
+{% endif %}

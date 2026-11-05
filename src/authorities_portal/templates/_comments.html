@@ -1,0 +1,22 @@
+<div class="comments-list">
+  {% if not comments %}
+  <span class="comments-empty">No comments yet.</span>
+  {% endif %}
+  {% for cm in comments %}
+  <div class="comment-item">
+    <div class="comment-meta">{{ cm.author }} &middot; {{ cm.date | fmt_epoch }}</div>
+    <div>{{ cm.message }}</div>
+  </div>
+  {% endfor %}
+</div>
+<form class="comment-form"
+      hx-post="/cases/{{ case_id }}/comments"
+      hx-target="#comments-{{ case_id | dom_id }}"
+      hx-swap="innerHTML"
+      hx-on::after-request="if(event.detail.successful &amp;&amp; !event.detail.xhr.getResponseHeader('X-Comment-Error')) this.reset()">
+  <textarea name="message" placeholder="Add a comment on this case&hellip;" required maxlength="5000"></textarea>
+  <button type="submit">Post</button>
+</form>
+{% if error %}
+<div class="comment-error">{{ error }}</div>
+{% endif %}

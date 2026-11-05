@@ -1,0 +1,33 @@
+{% if not configured %}
+<div class="card"><div class="no-rows">TheHive is not configured yet.</div></div>
+{% elif error %}
+<div class="card"><div class="no-rows">Could not load CVEs from TheHive: {{ error }}</div></div>
+{% else %}
+<div class="card">
+  <div class="cve-toolbar">
+    <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">
+      {{ total }} CVE{{ '' if total == 1 else 's' }}
+    </span>
+  </div>
+  <div class="cve-grid">
+    {% for entry in rollup %}
+    <div class="cve-card">
+      <div class="cve-id">{{ entry.cve }}</div>
+      <div class="cve-ops">{{ entry.operators | join(', ') }}</div>
+      <div class="cve-cases">{% for cid in entry.cases %}<a href="#cases" data-open-case="{{ cid }}">{{ cid[:10] }}&hellip;</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>
+    </div>
+    {% else %}
+    <div class="no-rows">No CVEs identified for the selected operator.</div>
+    {% endfor %}
+  </div>
+  {% if total > 0 %}
+  <div class="cve-pager" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+    <button type="button" class="btn-refresh" {{ 'disabled' if not has_prev }}
+      onclick="document.getElementById('cve-page-input').value='{{ page - 1 }}'; document.body.dispatchEvent(new Event('cvepagechange'))">&larr; Prev</button>
+    <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">Page {{ page }} of {{ total_pages }}</span>
+    <button type="button" class="btn-refresh" {{ 'disabled' if not has_next }}
+      onclick="document.getElementById('cve-page-input').value='{{ page + 1 }}'; document.body.dispatchEvent(new Event('cvepagechange'))">Next &rarr;</button>
+  </div>
+  {% endif %}
+</div>
+{% endif %}

@@ -1,0 +1,23 @@
+services:
+  authorities-portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: authorities-portal
+    ports:
+      - "8085:8085"
+    volumes:
+      - authorities_data:/data
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - AUTHORITY_PORT=8085
+    restart: unless-stopped
+    # Point THEHIVE_URL (in .env) at a reachable TheHive instance. If that
+    # TheHive runs in its own Docker Compose stack on a shared network, attach
+    # this service to that network here (see README.md) — no network is
+    # assumed by default so this compose file runs standalone.
+
+volumes:
+  authorities_data:

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}SAND5G &middot; National Authority View{% endblock %}
+{% block body %}
+<div class="app">
+
+  <header class="brand-header">
+    <div class="brand-mark">S5G</div>
+    <div class="brand-title-block">
+      <h1>SAND5G &middot; National Authority View</h1>
+      <div class="brand-chips">
+        <span class="chip"><span class="dot" style="background:{{ 'var(--good)' if thehive_configured else 'var(--bad)' }}"></span>{{ "Connected to TheHive" if thehive_configured else "TheHive not configured" }}</span>
+        <span class="chip">Signed in as {{ username }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="/settings-page">Settings</a>
+      <form method="post" action="/logout" style="margin:0"><button type="submit">Sign out</button></form>
+    </div>
+  </header>
+
+  <nav class="page-nav">
+    <a href="#cases" class="active">Cases</a>
+    <a href="#cve-exposure">CVEs</a>
+    {% if brfb_public_url %}<a href="#brfb">BRFB</a>{% endif %}
+    <a href="#reports">Reports</a>
+  </nav>
+
+  {% if not thehive_configured %}
+  <div class="alert-bad" style="margin-top:16px">
+    TheHive is not configured yet. <a href="/settings-page">Add a TheHive URL and API token in Settings</a> to load cases.
+  </div>
+  {% endif %}
+
+  <form id="filters" onchange="document.getElementById('cve-page-input').value='1'; document.body.dispatchEvent(new Event('filterchange'))">
+    <input type="hidden" name="cve_page" id="cve-page-input" value="1">
+    <div class="page-heading" id="cases">
+      <div><span class="section-kicker">Threat reporting</span><h2>Reported cases (TheHive)</h2></div>
+    </div>
+    <p class="section-intro">Open, flagged vulnerability findings are pinned first. Click a compact row to expand it and read or add comments.</p>
+
+    <div class="card">
+      <div class="cases-toolbar">
+        <div class="cases-toolbar-meta">
+          <span class="match-badge" id="match-count">&mdash;</span>
+        </div>
+        <button type="button" class="btn-refresh" onclick="document.body.dispatchEvent(new Event('refreshclick'))">Refresh</button>
+      </div>
+      <div class="filter-rows">
+        <div class="filter-row">
+          <span class="filter-row-label">Filter</span>
+          <label class="filter-pill-label"><input type="radio" name="category" value="all" checked hidden> <span class="filter-pill active">All</span></label>
+          <label class="filter-pill-label"><input type="radio" name="category" value="detection" hidden> <span class="filter-pill">Detections</span></label>
+          <label class="filter-pill-label"><input type="radio" name="category" value="vulnerability" hidden> <span class="filter-pill">Vulnerability assessments</span></label>
+        </div>
+        <div class="filter-row">
+          <span class="filter-row-label">Operator</span>
+          <label class="filter-pill-label"><input type="radio" name="operator" value="all" checked hidden> <span class="filter-pill active">All</span></label>
+          {% for op in operators %}
+          <label class="filter-pill-label"><input type="radio" name="operator" value="{{ op }}" hidden> <span class="filter-pill">{{ op }}</span></label>
+          {% endfor %}
+        </div>
+        <div class="filter-row">
+          <span class="filter-row-label">Reported</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+            From <input type="date" name="since">
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+            To <input type="date" name="until">
+          </label>
+        </div>
+      </div>
+      <div id="cases-section" hx-get="/partials/cases" hx-include="#filters" hx-trigger="load, every {{ refresh_s }}s, filterchange from:body, refreshclick from:body" hx-swap="innerHTML"></div>
+    </div>
+
+    <div class="page-heading" id="cve-exposure">
+      <div><span class="section-kicker">Cross-operator</span><h2>Identified CVEs from vulnerability assessments</h2></div>
+    </div>
+    <p class="section-intro">Every CVE found in title or description text across all operators' vulnerability-category cases.</p>
+    <div id="cve-section" hx-get="/partials/cves" hx-include="#filters" hx-trigger="load, every {{ refresh_s }}s, filterchange from:body, refreshclick from:body, cvepagechange from:body" hx-swap="innerHTML"></div>
+
+    {% if brfb_public_url %}
+    <div class="page-heading" id="brfb">
+      <div><span class="section-kicker">Cross-operator</span><h2>Broadcast a CVE to IR</h2></div>
+    </div>
+    <p class="section-intro">Submits a CVE to the partner IR platform, which notifies every operator and reports back a TheHive case id.</p>
+    <div class="card">
+      <iframe src="{{ brfb_public_url }}" title="BRFB" style="width:100%;height:520px;border:0;border-radius:var(--radius-sm)"></iframe>
+    </div>
+    {% endif %}
+
+    <div class="page-heading" id="reports">
+      <div><span class="section-kicker">Evidence</span><h2>Reports &amp; evidence library</h2></div>
+    </div>
+    <p class="section-intro">Observables attached to each case across operators.</p>
+    <div id="reports-section" hx-get="/partials/reports" hx-include="#filters" hx-trigger="load, every {{ refresh_s }}s, filterchange from:body, refreshclick from:body" hx-swap="innerHTML"></div>
+  </form>
+
+  <div class="page-heading" id="actions">
+    <div><span class="section-kicker">Authority actions</span><h2>Respond</h2></div>
+  </div>
+  <p class="section-intro">Commenting on a case (below, in the case register) is the working action in this release. Broadcast and sector-recommendation flows are proposals for a future IR integration.</p>
+  <div class="actions-grid">
+    {% if brfb_public_url %}
+    <div class="card action-card">
+      <h3>Broadcast vulnerability</h3>
+      <p>Submit a CVE to the IR playbook via the embedded BRFB tool above.</p>
+      <a class="btn-action" href="#brfb">Go to BRFB&hellip;</a>
+    </div>
+    {% endif %}
+    <div class="card action-card">
+      <h3>Issue sector recommendation <span class="proposed-tag">PROPOSED</span></h3>
+      <p>Send a countermeasure such as block_domain to affected operators' security tooling.</p>
+      <button class="btn-action" disabled>New recommendation&hellip;</button>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.filter-pill-label input[type=radio]').forEach(function (input) {
+      input.addEventListener('change', function () {
+        var group = this.closest('.filter-row').querySelectorAll('.filter-pill-label');
+        group.forEach(function (label) { label.querySelector('.filter-pill').classList.remove('active'); });
+        this.closest('.filter-pill-label').querySelector('.filter-pill').classList.add('active');
+      });
+    });
+
+    // The cases/CVE/reports sections poll on a timer ("every {{ refresh_s }}s").
+    // Swapping the DOM on every tick — even when the content is byte-identical —
+    // causes a visible flicker and collapses any open case <details>/scroll
+    // position. Each partial tags its response with a hash of its body
+    // (X-Content-Hash); skip the swap when it matches what's already rendered,
+    // so refreshing stays silent unless there's actually something new.
+    document.body.addEventListener('htmx:beforeSwap', function (evt) {
+      var hash = evt.detail.xhr.getResponseHeader('X-Content-Hash');
+      if (!hash) return;
+      var target = evt.detail.target;
+      if (target.dataset.contentHash === hash) {
+        evt.detail.shouldSwap = false;
+      } else {
+        target.dataset.contentHash = hash;
+      }
+    });
+  </script>
+
+  <footer>
+    SAND5G Authority View &middot; case data is read live from TheHive, scoped to the operators configured in <a href="/settings-page">Settings</a>.
+  </footer>
+</div>
+{% endblock %}

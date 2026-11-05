@@ -1,0 +1,7 @@
+{% if ok %}
+<div class="alert-ok">
+  Connected &mdash; logged in as <strong>{{ login }}</strong>, organisation <strong>{{ organisation }}</strong>, TheHive {{ version }}.x
+</div>
+{% else %}
+<div class="alert-bad">{{ message }}</div>
+{% endif %}
