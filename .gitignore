@@ -8,3 +8,4 @@ data/
 *.sqlite-shm
 *.egg-info/
 .pytest_cache/
+.project-state.json
